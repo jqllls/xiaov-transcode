@@ -1,136 +1,261 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>小v转码</title>
 <style>
-  :root{--bg:#0b1220;--card:#111a2b;--line:#1e2a44;--txt:#e2e8f0;--dim:#8b9bb4;--ok:#34d399;--err:#fb7185}
-  *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(1200px 600px at 50% 0%,#16233f,#070c16 60%);color:var(--txt);font:15px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:28px 16px;min-height:100vh}
-  .wrap{max-width:520px;margin:0 auto}
-  .card{background:linear-gradient(180deg,#16223a,#0e1727);border:1px solid var(--line);border-radius:18px;padding:20px 18px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-  h1{margin:0 0 6px;font-size:20px}
-  p.sub{margin:0 0 18px;color:var(--dim);font-size:13px}
-  label{display:block;font-size:12px;color:var(--dim);margin:12px 0 6px}
-  input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--line);background:#0b1424;color:var(--txt);font-size:15px;outline:none;font-family:ui-monospace,Menlo,monospace}
-  input:focus{border-color:#6d5dfc;box-shadow:0 0 0 4px rgba(124,58,237,.15)}
-  button{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#4f46e5);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-  button:disabled{opacity:.55;cursor:default}
-  .msg{margin-top:12px;font-size:13px;color:var(--dim);min-height:18px}
-  .msg.ok{color:var(--ok)} .msg.err{color:var(--err)}
-  .block{margin-top:14px;background:#0b1424;border:1px solid var(--line);border-radius:12px;padding:12px}
-  .block h3{margin:0 0 8px;font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.4px}
-  .out{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.7;color:#cbd5f5;word-break:break-all;white-space:pre-wrap;max-height:160px;overflow:auto}
-  .row{display:flex;gap:10px;margin-top:10px}
-  .row button{margin-top:0;flex:1;padding:11px;font-size:13px}
-  .ghost{background:#1a2540;border:1px solid var(--line);color:#a9bcd8}
-  .steps{font-size:12px;color:var(--dim);line-height:1.7;max-height:180px;overflow:auto;margin-top:10px}
-  .tag{display:inline-block;padding:2px 8px;border-radius:6px;background:rgba(124,58,237,.18);color:#c4b5fd;font-size:11px;margin-right:6px}
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #0d1020; color: #e6e9f2; min-height: 100vh;
+  }
+  .card {
+    max-width: 520px; margin: 0 auto;
+    background: #161a2e; border: 1px solid #262b45;
+    border-radius: 16px; padding: 18px 16px 22px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.35);
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; font-weight: 700; }
+  .sub { font-size: 13px; color: #8f97b3; margin: 0 0 16px; }
+  label { display: block; font-size: 13px; color: #8f97b3; margin-bottom: 6px; }
+  input {
+    width: 100%; padding: 12px 14px; border-radius: 10px;
+    background: #0e1222; border: 1px solid #2a3050;
+    color: #e6e9f2; font-size: 15px; outline: none;
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+  }
+  input:focus { border-color: #6b5cff; }
+  button {
+    width: 100%; margin-top: 14px; padding: 14px;
+    border: 0; border-radius: 12px; cursor: pointer;
+    background: linear-gradient(135deg,#6b5cff,#8f6bff);
+    color: #fff; font-size: 16px; font-weight: 700;
+    letter-spacing: 1px;
+  }
+  button:active { transform: scale(.99); }
+  button:disabled { opacity: .6; cursor: default; }
+  #result { margin-top: 16px; display: none; }
+  .msg {
+    padding: 10px 12px; border-radius: 10px; font-size: 13px;
+    line-height: 1.5; margin-bottom: 12px; word-break: break-all;
+  }
+  .msg.ok  { background: #143824; border: 1px solid #1f6b3f; color: #7ff0a6; }
+  .msg.err { background: #3a1414; border: 1px solid #6b1f1f; color: #ff8f8f; }
+  .block {
+    background: #0e1222; border: 1px solid #262b45;
+    border-radius: 12px; padding: 12px; margin-bottom: 12px;
+  }
+  .block-title { font-size: 12px; color: #8f97b3; margin-bottom: 8px; }
+  .kv {
+    font-family: ui-monospace, Menlo, Consolas, monospace;
+    font-size: 13px; color: #c8d0ea; word-break: break-all;
+    line-height: 1.6; white-space: pre-wrap;
+  }
+  .h5-btn {
+    display: block; padding: 12px; text-align: center;
+    background: linear-gradient(135deg,#6b5cff,#8f6bff);
+    color: #fff; font-weight: 700; border-radius: 10px;
+    text-decoration: none; margin-top: 6px;
+  }
+  .steps { font-size: 12px; color: #9aa3bf; line-height: 1.8; }
+  .steps .tag {
+    display: inline-block; min-width: 56px; padding: 1px 6px;
+    border-radius: 6px; background: #221f3f; color: #b3a9ff;
+    font-family: ui-monospace, monospace; font-size: 11px; margin-right: 6px;
+  }
+  .steps .fail { color: #ff8f8f; }
+  .steps .ok   { color: #7ff0a6; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="card">
-    <h1>小v转码</h1>
-    <p class="sub">输入 ick 解锁码，直接获取 ACC / 上号串。</p>
+<div class="card">
+  <h1>小v转码</h1>
+  <p class="sub">输入 ick 解锁码，直接获取 ACC / 上号串。</p>
 
-    <label for="code">解锁码（ick 开头）</label>
-    <input id="code" placeholder="ickXXXXXXXXXXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false">
+  <label for="code">解锁码（ick 开头）</label>
+  <input id="code" placeholder="ickXXXXXXXXXXXXXXXXXXXXXXXX" autocomplete="off" spellcheck="false">
 
-    <button id="go">开始转码</button>
-    <div class="msg" id="msg"></div>
+  <button id="go">开始转码</button>
 
-    <div class="block" id="blkAcc" style="display:none">
-      <h3>ACC / TOKEN</h3>
-      <div class="out" id="outAcc"></div>
-      <div class="row"><button class="ghost" id="copyAcc">复制 ACC</button></div>
-    </div>
-
-    <div class="block" id="blkUrl" style="display:none">
-      <h3>上号串（一键拉起）</h3>
-      <div class="out" id="outUrl"></div>
-      <div class="row">
-        <button id="launch">一键上号</button>
-        <button class="ghost" id="copyUrl">复制上号串</button>
-      </div>
-    </div>
-
-    <div class="block" id="blkSteps" style="display:none">
-      <h3>解析过程</h3>
-      <div class="steps" id="outSteps"></div>
-    </div>
-  </div>
+  <div id="result"></div>
 </div>
 
 <script>
-const API = "https://mima-proxy-vvoccndakp.cn-hangzhou.fcapp.run/";   // 同源部署时用此；如直接用公共代理用 https://你的域名/mima_process
+const API = "https://mima-proxy-vvoccndakp.cn-hangzhou.fcapp.run/";
+
 const $ = id => document.getElementById(id);
+const codeEl = $("code");
+const goBtn  = $("go");
+const resEl  = $("result");
 
-function msg(t, cls){ $("msg").textContent = t; $("msg").className = "msg " + (cls || ""); }
-function show(id, on){ $(id).style.display = on ? "" : "none"; }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
 
-$("go").onclick = async () => {
-  const code = $("code").value.trim();
-  if (!code) return msg("请输入解锁码", "err");
-  if (!code.startsWith("ick")) return msg("解锁码必须以 ick 开头", "err");
+function msg(text, cls) {
+  resEl.style.display = "block";
+  const div = document.createElement("div");
+  div.className = "msg " + (cls || "err");
+  div.textContent = text;
+  resEl.prepend(div);
+}
 
-  $("go").disabled = true;
-  msg("正在转码，请稍候（约 20~60 秒）…");
-  show("blkAcc", false); show("blkUrl", false); show("blkSteps", false);
+/* ===== 核心改动：从后端任何位置抠出 h5.mimaapp.com 上号链接 ===== */
+function extractH5(j) {
+  if (!j) return "";
+
+  // 1. 顶层 url 直接就是 H5
+  if (typeof j.url === "string" && j.url.includes("h5.mimaapp.com")) return j.url;
+
+  // 2. calls 里找 unlockOrder / unlock 的 resp 原文
+  if (Array.isArray(j.calls)) {
+    for (const c of j.calls) {
+      const r = (c && (c.resp || c.body)) || "";
+      if (typeof r === "string" && r.includes("h5.mimaapp.com")) {
+        const m = r.match(/https:\/\/h5\.mimaapp\.com\/[^"'\s<>\\]+/);
+        if (m) return m[0].replace(/\\\//g, "/");
+      }
+    }
+  }
+
+  // 3. steps 里找
+  if (Array.isArray(j.steps)) {
+    for (const s of j.steps) {
+      const t = (s && (s.text || s.msg)) || "";
+      const m = String(t).match(/https:\/\/h5\.mimaapp\.com\/[^"'\s<>\\]+/);
+      if (m) return m[0].replace(/\\\//g, "/");
+    }
+  }
+
+  // 4. 兜底：全量 JSON 正则
+  try {
+    const full = JSON.stringify(j);
+    const m = full.match(/https:\\?\/\\?\/h5\.mimaapp\.com\\?\/[^"'\s<>]+/);
+    if (m) return m[0].replace(/\\\//g, "/").replace(/\\u0026/g, "&");
+  } catch (e) {}
+
+  return "";
+}
+
+function showH5(h5url, tip) {
+  resEl.style.display = "block";
+  const wrap = document.createElement("div");
+  wrap.className = "block";
+  wrap.innerHTML = `
+    <div class="block-title">${esc(tip || "扫码上号页（截屏二维码 → 上传 → 等自动登录）")}</div>
+    <a class="h5-btn" href="${esc(h5url)}" target="_blank" rel="noopener">打开 H5 上号页</a>
+    <div class="kv" style="margin-top:8px;font-size:11px;opacity:.7">${esc(h5url)}</div>
+  `;
+  resEl.appendChild(wrap);
+}
+
+function renderToken(token, url, steps) {
+  resEl.style.display = "block";
+  if (token) {
+    const b = document.createElement("div");
+    b.className = "block";
+    b.innerHTML = `
+      <div class="block-title">ACC / TOKEN</div>
+      <div class="kv">${esc(token)}</div>
+    `;
+    resEl.appendChild(b);
+  }
+  if (url) {
+    const b = document.createElement("div");
+    b.className = "block";
+    b.innerHTML = `
+      <div class="block-title">上号串</div>
+      <div class="kv">${esc(url)}</div>
+      <a class="h5-btn" href="${esc(url)}" target="_blank" rel="noopener">一键上号</a>
+    `;
+    resEl.appendChild(b);
+  }
+  if (Array.isArray(steps) && steps.length) {
+    const b = document.createElement("div");
+    b.className = "block";
+    let html = `<div class="block-title">解析过程</div><div class="steps">`;
+    for (const s of steps) {
+      const st = s.state || "";
+      const cls = st === "fail" ? "fail" : (st === "ok" ? "ok" : "");
+      html += `<div class="${cls}"><span class="tag">${esc(s.stage || "")}</span>${esc(s.state || "")} · ${esc(s.text || "")}</div>`;
+    }
+    html += `</div>`;
+    b.innerHTML = html;
+    resEl.appendChild(b);
+  }
+}
+
+async function run() {
+  const code = (codeEl.value || "").trim();
+  if (!code) { msg("先输解锁码", "err"); return; }
+
+  resEl.innerHTML = "";
+  resEl.style.display = "none";
+  goBtn.disabled = true;
+  goBtn.textContent = "转码中…";
 
   try {
-    const body = new URLSearchParams({ action: "mima_process", code, orderNo: code }).toString();
-    const res = await fetch(API, {
+    const body = new URLSearchParams({
+      action: "mima_process",
+      code: code,
+      orderNo: code,
+    });
+
+    const resp = await fetch(API, {
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body
+      body,
     });
-    const j = await res.json();
 
-    if (!j.ok) {
-      msg(j.msg || j.error || "转码失败", "err");
-      if (j.steps) renderSteps(j.steps);
+    const text = await resp.text();
+    let j;
+    try { j = JSON.parse(text); }
+    catch (e) {
+      msg("后端返回非 JSON（HTTP " + resp.status + "）：" + text.slice(0, 200), "err");
       return;
     }
 
-    const acc = j.token || j.authCode || j.acc || "";
-    const url = j.url || "";
-    if (acc) { $("outAcc").textContent = acc; show("blkAcc", true); }
-    if (url) { $("outUrl").textContent = url; show("blkUrl", true); }
-    if (j.steps) renderSteps(j.steps);
-    msg("转码成功", "ok");
+    // 无论 ok 与否，先尝试抠 H5 扫码链接
+    const h5 = extractH5(j);
+
+    if (j.ok) {
+      msg(j.msg || "转码成功", "ok");
+      renderToken(j.token, j.url, j.steps);
+      if (h5 && !(j.url && j.url.includes("h5.mimaapp.com"))) {
+        showH5(h5, "扫码上号页（截屏二维码 → 上传 → 等自动登录）");
+      }
+      return;
+    }
+
+    // ok:false 但有 H5 链接 → 直接给按钮
+    if (h5) {
+      msg("已拿到扫码上号链接，点下面按钮上号", "ok");
+      showH5(h5, "扫码上号页（截屏二维码 → 上传 → 等自动登录）");
+      if (Array.isArray(j.steps) && j.steps.length) {
+        renderToken(null, null, j.steps);
+      }
+      return;
+    }
+
+    // 真失败：原样报错 + steps
+    msg(j.msg || j.error || "转码失败", "err");
+    if (Array.isArray(j.steps) && j.steps.length) {
+      renderToken(null, null, j.steps);
+    }
   } catch (e) {
-    msg("请求失败：" + e.message, "err");
+    msg("请求异常：" + (e && e.message ? e.message : e), "err");
   } finally {
-    $("go").disabled = false;
+    goBtn.disabled = false;
+    goBtn.textContent = "开始转码";
   }
-};
-
-function renderSteps(steps){
-  const html = steps.map(s =>
-    `<div><span class="tag">${s.stage || ""}</span>${s.state || ""} · ${s.text || ""}</div>`
-  ).join("");
-  $("outSteps").innerHTML = html;
-  show("blkSteps", true);
 }
 
-function copy(txt){
-  if (!txt) return;
-  navigator.clipboard.writeText(txt).then(()=>msg("已复制", "ok")).catch(()=>{
-    const ta = document.createElement("textarea");
-    ta.value = txt; document.body.appendChild(ta); ta.select();
-    document.execCommand("copy"); document.body.removeChild(ta);
-    msg("已复制", "ok");
-  });
-}
-$("copyAcc").onclick = () => copy($("outAcc").textContent);
-$("copyUrl").onclick = () => copy($("outUrl").textContent);
-$("launch").onclick = () => {
-  const u = $("outUrl").textContent.trim();
-  if (!u) return;
-  window.location.href = u;
-};
+goBtn.addEventListener("click", run);
+codeEl.addEventListener("keydown", e => { if (e.key === "Enter") run(); });
 </script>
 </body>
 </html>
